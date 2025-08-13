@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Portfolio</title>
+  <meta name="description" content="A sleek, single-file interactive portfolio with About, Skills, Projects, Certificates, and Contact sections." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b0f17;
+      --card: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --brand: #7c3aed;
+      --brand-2:#22d3ee;
+      --ring: rgba(124,58,237,.4);
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    [data-theme="light"]{
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #475569;
+      --text: #0f172a;
+      --brand: #7c3aed;
+      --brand-2:#06b6d4;
+      --ring: rgba(124,58,237,.25);
+      --shadow: 0 10px 25px rgba(2,6,23,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto; background:var(--bg);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Layout */
+    .container{width:min(1100px,92%);margin-inline:auto}
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent),var(--bg);backdrop-filter:saturate(140%) blur(8px);}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0}
+    .nav .left{display:flex;align-items:center;gap:.8rem}
+    .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:var(--shadow)}
+    .logo span{font-weight:800;color:white}
+    .brand{font-weight:800;letter-spacing:.4px}
+    .tabs{display:flex;gap:.6rem;flex-wrap:wrap}
+    .tabs a{padding:.55rem .8rem;border-radius:12px;color:var(--muted);font-weight:600}
+    .tabs a.active,.tabs a:hover{color:var(--text);background:color-mix(in oklab, var(--brand) 18%, transparent);}
+    .right{display:flex;align-items:center;gap:.5rem}
+    .btn{padding:.65rem .9rem;border-radius:12px;border:1px solid color-mix(in oklab, var(--brand) 45%, transparent); background:linear-gradient(180deg, color-mix(in oklab, var(--card) 85%, black), var(--card)); color:var(--text);font-weight:600;box-shadow:var(--shadow);cursor:pointer}
+    .btn:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+    .ghost{background:transparent;border-color:color-mix(in oklab, var(--brand) 25%, transparent)}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:center;padding:3rem 0 1rem}
+    @media (max-width:900px){.hero{grid-template-columns:1fr;}}
+    .card{background:linear-gradient(180deg, color-mix(in oklab, var(--card) 85%, black), var(--card));border:1px solid color-mix(in oklab, var(--brand) 25%, transparent);border-radius:24px;box-shadow:var(--shadow)}
+    .card.pad{padding:1.2rem}
+    .hero h1{font-size:clamp(1.6rem,3.2vw+1rem,3rem);margin:0}
+    .hero p{color:var(--muted);font-size:1.05rem}
+    .meta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+    .meta .chip{padding:.45rem .7rem;border-radius:999px;background:color-mix(in oklab, var(--brand) 16%, transparent);border:1px dashed color-mix(in oklab, var(--brand) 40%, transparent);font-weight:600}
+    .avatar{aspect-ratio:1/1;border-radius:24px;overflow:hidden}
+
+    /* Sections */
+    section{padding:2.5rem 0}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+    .section-title h2{margin:0;font-size:1.5rem}
+    .grid{display:grid;gap:1rem}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    @media (max-width:900px){.grid.cols-3{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr} }
+
+    /* About */
+    .about p{color:var(--muted);line-height:1.7}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+    .stat{padding:1rem;border-radius:20px;border:1px solid color-mix(in oklab, var(--brand) 25%, transparent)}
+    .stat .big{font-size:1.6rem;font-weight:800}
+
+    /* Skills */
+    .skills .tag{padding:.5rem .7rem;border-radius:12px;border:1px solid color-mix(in oklab, var(--brand) 30%, transparent); background:color-mix(in oklab, var(--brand) 15%, transparent); font-weight:600}
+    .skills .bar{height:10px;border-radius:999px;background:#0b1220;position:relative;border:1px solid color-mix(in oklab, var(--brand) 25%, transparent)}
+    .skills .bar > span{position:absolute;inset:0 0 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+
+    /* Projects */
+    .filters{display:flex;gap:.5rem;flex-wrap:wrap}
+    .filters button{padding:.5rem .7rem;border-radius:999px;border:1px solid color-mix(in oklab, var(--brand) 35%, transparent); background:transparent;color:var(--text);cursor:pointer}
+    .filters button.active{background:color-mix(in oklab, var(--brand) 20%, transparent)}
+    .project{display:flex;flex-direction:column}
+    .project .thumb{aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1px solid color-mix(in oklab, var(--brand) 25%, transparent)}
+    .project .title{font-weight:700;margin:.6rem 0 .2rem}
+    .project .meta{margin:.3rem 0 .6rem}
+    .project .meta .chip{font-size:.8rem}
+
+    /* Certificates */
+    .cert{display:flex;gap:1rem;align-items:center}
+    .cert img{width:88px;height:88px;border-radius:12px;border:1px solid color-mix(in oklab, var(--brand) 25%, transparent);object-fit:cover}
+
+    /* Contact */
+    form{display:grid;gap:.9rem}
+    input,textarea{width:100%;padding:.8rem .9rem;border-radius:12px;border:1px solid color-mix(in oklab, var(--brand) 25%, transparent); background:transparent;color:var(--text)}
+    textarea{min-height:120px}
+    .hint{color:var(--muted);font-size:.95rem}
+
+    /* Utilities */
+    .fade-up{opacity:0;transform:translateY(8px);transition:opacity .5s ease, transform .5s ease}
+    .fade-up.reveal{opacity:1;transform:none}
+    .visually-hidden{position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px, 1px, 1px, 1px); white-space:nowrap; border:0; padding:0; margin:-1px;}
+
+    /* Footer */
+    footer{padding:2rem 0;color:var(--muted);text-align:center}
+
+    /* Back to top */
+    #toTop{position:fixed;right:18px;bottom:18px;opacity:0;visibility:hidden;transition:.3s;}
+    #toTop.show{opacity:1;visibility:visible}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="left">
+        <div class="logo" aria-hidden="true"><span>∑</span></div>
+        <div class="brand">Your Name</div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#about" class="active">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#certificates">Certificates</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="right">
+        <button id="theme" class="btn ghost" aria-pressed="false" aria-label="Toggle theme">🌙</button>
+        <a class="btn" href="#contact">Hire Me</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO / ABOUT QUICK SUMMARY -->
+    <section class="hero">
+      <div class="card pad fade-up">
+        <h1>Hello, I'm <span style="background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent">Your Name</span> — Front‑End Developer</h1>
+        <p>I design and build fast, accessible, and delightful web experiences. I enjoy turning complex problems into simple, beautiful interfaces. Currently exploring modern frontend stacks and AI‑assisted UX.</p>
+        <div class="meta">
+          <span class="chip">📍 Hyderabad, IN</span>
+          <span class="chip">🧑‍💻 Open to Internships</span>
+          <a class="chip" href="#projects">🚀 See my work</a>
+        </div>
+      </div>
+      <div class="card pad fade-up" style="display:grid;gap:1rem;align-content:start">
+        <img class="avatar" src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=800&auto=format&fit=crop" alt="Portrait placeholder" loading="lazy" />
+        <div class="stats">
+          <div class="stat">
+            <div class="big">15+</div>
+            <div class="hint">Projects Completed</div>
+          </div>
+          <div class="stat">
+            <div class="big">5</div>
+            <div class="hint">Certificates</div>
+          </div>
+          <div class="stat">
+            <div class="big">3</div>
+            <div class="hint">Live Apps</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="about">
+      <div class="section-title">
+        <h2>About</h2>
+        <a class="btn ghost" href="#contact">Let's collaborate</a>
+      </div>
+      <div class="card pad fade-up">
+        <p>I'm a developer who loves clean design, semantic HTML, modern CSS, and progressive enhancement. My focus is crafting responsive UI with great performance (Core Web Vitals ❤️) and inclusive accessibility. Beyond code, I sketch interfaces, write documentation, and mentor peers.</p>
+        <p>Outside work, you'll find me reading about design systems, experimenting with micro‑interactions, and contributing to open‑source snippets.</p>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="skills">
+      <div class="section-title">
+        <h2>Skills</h2>
+        <button id="toggleSkillBars" class="btn ghost">Animate bars</button>
+      </div>
+      <div class="grid cols-3">
+        <div class="card pad fade-up">
+          <h3>Frontend</h3>
+          <div class="hint">HTML • CSS • JavaScript • Accessibility</div>
+          <div class="bar" data-level="93"><span></span></div>
+          <div class="hint">Proficiency</div>
+          <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <span class="tag">Semantic HTML5</span>
+            <span class="tag">Flexbox / Grid</span>
+            <span class="tag">ARIA</span>
+            <span class="tag">Responsive</span>
+          </div>
+        </div>
+        <div class="card pad fade-up">
+          <h3>Frameworks</h3>
+          <div class="hint">React • Next.js • Tailwind</div>
+          <div class="bar" data-level="82"><span></span></div>
+          <div class="hint">Proficiency</div>
+          <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <span class="tag">Components</span>
+            <span class="tag">Hooks</span>
+            <span class="tag">SSR/SSG</span>
+            <span class="tag">State Mgmt</span>
+          </div>
+        </div>
+        <div class="card pad fade-up">
+          <h3>Tooling</h3>
+          <div class="hint">Git • Vite • Figma • Testing</div>
+          <div class="bar" data-level="76"><span></span></div>
+          <div class="hint">Proficiency</div>
+          <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <span class="tag">Git/GitHub</span>
+            <span class="tag">CI</span>
+            <span class="tag">Jest</span>
+            <span class="tag">Figma</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="projects">
+      <div class="section-title">
+        <h2>Projects</h2>
+        <div class="filters" role="tablist" aria-label="Project filters">
+          <button class="active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button data-filter="web" role="tab">Web</button>
+          <button data-filter="ui" role="tab">UI</button>
+          <button data-filter="ml" role="tab">ML</button>
+        </div>
+      </div>
+      <div class="grid cols-3" id="projectGrid" aria-live="polite"></div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="certificates" class="certificates">
+      <div class="section-title">
+        <h2>Certificates</h2>
+        <div style="display:flex;gap:.5rem">
+          <button id="prevCert" class="btn ghost" aria-label="Previous">◀</button>
+          <button id="nextCert" class="btn ghost" aria-label="Next">▶</button>
+        </div>
+      </div>
+      <div class="grid cols-2" id="certGrid"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact">
+      <div class="section-title">
+        <h2>Contact</h2>
+        <a class="btn" href="resume.pdf" download>Download Résumé</a>
+      </div>
+      <div class="grid cols-2">
+        <div class="card pad fade-up">
+          <form id="contactForm" novalidate>
+            <label>
+              <span class="visually-hidden">Your name</span>
+              <input name="name" placeholder="Your name" required />
+            </label>
+            <label>
+              <span class="visually-hidden">Email address</span>
+              <input name="email" type="email" placeholder="you@example.com" required />
+            </label>
+            <label>
+              <span class="visually-hidden">Message</span>
+              <textarea name="message" placeholder="Tell me about your project…" required></textarea>
+            </label>
+            <button class="btn" type="submit">Send Message</button>
+            <div id="formMsg" class="hint" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        <div class="card pad fade-up">
+          <h3>Let's build something great</h3>
+          <p class="hint">Prefer email?</p>
+          <p><a href="mailto:hello@example.com" class="tag">hello@example.com</a></p>
+          <p class="hint">Or find me here:</p>
+          <p style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <a class="tag" href="#">LinkedIn</a>
+            <a class="tag" href="#">GitHub</a>
+            <a class="tag" href="#">Twitter</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="toTop" class="btn" aria-label="Back to top">↑</button>
+
+  <footer class="container">
+    © <span id="year"></span> Your Name. Crafted with semantic HTML & vanilla JS.
+  </footer>
+
+  <!-- Project Modal -->
+  <dialog id="projectModal" style="border:none;border-radius:16px;padding:0;max-width:860px;width:92%">
+    <div class="card pad" style="margin:0">
+      <button id="closeModal" class="btn ghost" style="float:right">✕</button>
+      <h3 id="modalTitle">Project</h3>
+      <div id="modalBody" class="hint">Details…</div>
+    </div>
+  </dialog>
+
+  <script>
+    // Utilities
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>[...root.querySelectorAll(q)];
+
+    // Scroll-spy for nav highlighting
+    const sections = ['about','skills','projects','certificates','contact'].map(id=>document.getElementById(id));
+    const tabLinks = $$('.tabs a');
+    const spy = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          tabLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      })
+    },{rootMargin:'-50% 0px -45%'});
+    sections.forEach(s=>spy.observe(s));
+
+    // Reveal on scroll
+    const reveal = new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('reveal'); reveal.unobserve(e.target);} })
+    },{threshold:.2});
+    $$('.fade-up').forEach(el=>reveal.observe(el));
+
+    // Theme toggle (persisted)
+    const themeBtn = $('#theme');
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if(savedTheme==='light') document.documentElement.setAttribute('data-theme','light');
+    updateThemeIcon();
+    themeBtn.addEventListener('click',()=>{
+      const isLight = document.documentElement.getAttribute('data-theme')==='light';
+      document.documentElement.setAttribute('data-theme', isLight ? '': 'light');
+      localStorage.setItem('theme', isLight ? 'dark':'light');
+      updateThemeIcon();
+    });
+    function updateThemeIcon(){
+      const isLight = document.documentElement.getAttribute('data-theme')==='light';
+      themeBtn.textContent = isLight ? '☀️':'🌙';
+      themeBtn.setAttribute('aria-pressed', String(isLight));
+    }
+
+    // Skill bars animation
+    const animateBars = ()=>{
+      $$('.skills .bar').forEach(b=>{
+        const level = b.dataset.level;
+        const span = b.querySelector('span');
+        span.animate([{width:'0%'},{width:level+'%'}],{duration:1000,fill:'forwards',easing:'ease-out'});
+      });
+    }
+    $('#toggleSkillBars').addEventListener('click', animateBars);
+    // Auto animate once on intersection
+    const barObs = new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(e.isIntersecting){ animateBars(); barObs.disconnect(); } })
+    },{threshold:.3});
+    barObs.observe($('#skills'));
+
+    // Projects data
+    const PROJECTS = [
+      {title:'TaskFlow', tags:['web','ui'], img:'https://images.unsplash.com/photo-1551033406-611cf9a28f67?q=80&w=1200&auto=format&fit=crop', desc:'A Kanban-style task manager with drag-and-drop and offline-first caching.', link:'#'},
+      {title:'ShopLite', tags:['web'], img:'https://images.unsplash.com/photo-1515165562835-c3b8c5b53a66?q=80&w=1200&auto=format&fit=crop', desc:'Fast e-commerce demo with cart, checkout, and Stripe test mode.', link:'#'},
+      {title:'UI Kit Prism', tags:['ui'], img:'https://images.unsplash.com/photo-1551281044-8d8a6fb4c601?q=80&w=1200&auto=format&fit=crop', desc:'A minimalist component library built with accessible patterns.', link:'#'},
+      {title:'Vision Notes', tags:['ml','web'], img:'https://images.unsplash.com/photo-1542831371-d531d36971e6?q=80&w=1200&auto=format&fit=crop', desc:'Image labeling tool with smart suggestions powered by ML.', link:'#'},
+      {title:'Portfolio v3', tags:['web','ui'], img:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop', desc:'Static site with optimized images and blazing Lighthouse scores.', link:'#'},
+      {title:'NoteSense', tags:['ml'], img:'https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=1200&auto=format&fit=crop', desc:'Summarization prototype using transformer APIs and local cache.', link:'#'}
+    ];
+
+    const projectGrid = $('#projectGrid');
+    function renderProjects(filter='all'){
+      projectGrid.innerHTML = '';
+      const items = PROJECTS.filter(p=>filter==='all' || p.tags.includes(filter));
+      items.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'card pad project fade-up';
+        card.innerHTML = `
+          <div class="thumb"><img src="${p.img}" alt="${p.title} screenshot" loading="lazy"></div>
+          <div class="title">${p.title}</div>
+          <div class="meta"><span class="chip">${p.tags.join(' • ')}</span></div>
+          <p class="hint">${p.desc}</p>
+          <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <a class="btn ghost" href="${p.link}">Live</a>
+            <button class="btn" data-open="${p.title}">Details</button>
+          </div>
+        `;
+        projectGrid.appendChild(card);
+        reveal.observe(card);
+      });
+    }
+    renderProjects();
+
+    $$('.filters button').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('.filters button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProjects(btn.dataset.filter);
+    }));
+
+    // Project modal interactions
+    const modal = $('#projectModal');
+    projectGrid.addEventListener('click', (e)=>{
+      const b = e.target.closest('button[data-open]');
+      if(!b) return;
+      const title = b.getAttribute('data-open');
+      const proj = PROJECTS.find(p=>p.title===title);
+      $('#modalTitle').textContent = proj.title;
+      $('#modalBody').innerHTML = `<p>${proj.desc}</p><p class="hint">Tags: ${proj.tags.join(', ')}</p>`;
+      modal.showModal();
+    });
+    $('#closeModal').addEventListener('click',()=>modal.close());
+
+    // Certificates carousel (simple paged)
+    const CERTS = [
+      {title:'Responsive Web Design', org:'freeCodeCamp', year:'2024', img:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=600&auto=format&fit=crop'},
+      {title:'JavaScript Algorithms', org:'freeCodeCamp', year:'2024', img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=600&auto=format&fit=crop'},
+      {title:'Front-End Developer', org:'Meta', year:'2025', img:'https://images.unsplash.com/photo-1554774853-b415df9eeb92?q=80&w=600&auto=format&fit=crop'},
+      {title:'UI/UX Design Basics', org:'Google', year:'2025', img:'https://images.unsplash.com/photo-1529336953121-adb2a8ba2133?q=80&w=600&auto=format&fit=crop'},
+      {title:'Intro to Machine Learning', org:'Kaggle', year:'2025', img:'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=600&auto=format&fit=crop'}
+    ];
+    let certIndex = 0;
+    const certGrid = $('#certGrid');
+    function renderCerts(){
+      certGrid.innerHTML='';
+      const page = CERTS.slice(certIndex, certIndex+2);
+      page.forEach(c=>{
+        const el = document.createElement('div');
+        el.className = 'card pad cert fade-up';
+        el.innerHTML = `
+          <img src="${c.img}" alt="${c.title} certificate thumbnail" loading="lazy" />
+          <div>
+            <h3 style="margin:.2rem 0">${c.title}</h3>
+            <div class="hint">${c.org} • ${c.year}</div>
+            <button class="btn ghost" onclick="alert('Preview not linked – replace with your image/PDF')">View</button>
+          </div>
+        `;
+        certGrid.appendChild(el);
+        reveal.observe(el);
+      })
+    }
+    renderCerts();
+    $('#nextCert').addEventListener('click',()=>{ certIndex = Math.min(certIndex+2, Math.max(0, CERTS.length-2)); renderCerts(); });
+    $('#prevCert').addEventListener('click',()=>{ certIndex = Math.max(0, certIndex-2); renderCerts(); });
+
+    // Contact form (client-side demo)
+    const form = $('#contactForm');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const fd = new FormData(form);
+      const data = Object.fromEntries(fd.entries());
+      if(!data.name || !data.email || !data.message){
+        $('#formMsg').textContent = 'Please fill in all fields.';
+        return;
+      }
+      // In a real app, send via fetch() to your backend.
+      $('#formMsg').textContent = 'Thanks! I will get back to you soon.';
+      form.reset();
+    });
+
+    // Back to top
+    const toTop = $('#toTop');
+    window.addEventListener('scroll',()=>{
+      if(window.scrollY>600){ toTop.classList.add('show'); } else { toTop.classList.remove('show'); }
+    });
+    toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+    // Footer year
+    $('#year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
